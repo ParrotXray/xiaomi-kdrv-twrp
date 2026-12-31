@@ -1,0 +1,12 @@
+# Load the Xiaomi IR remote decoder (BPF, attached to /dev/lirc0) after boot.
+# The loader only attaches the decoder and exits; the scancode->key map comes
+# from /boot/rc_keymap.txt (loaded natively by the system).
+service xiaomi-kdrv /vendor/bin/xiaomi-kdrv --no-keymap
+    class late_start
+    user root
+    group root
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start xiaomi-kdrv

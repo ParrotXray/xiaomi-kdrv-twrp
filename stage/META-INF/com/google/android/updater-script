@@ -1,0 +1,10 @@
+show_progress(0.500000, 0);
+ifelse(is_mounted("/vendor"), unmount("/vendor"));
+run_program("/system/bin/toybox", "mount", "/vendor");
+ui_print("Installing Xiaomi IR kernel decoder loader...");
+package_extract_dir("vendor", "/vendor");
+set_metadata("/vendor/bin/xiaomi-kdrv", "uid", 0, "gid", 2000, "mode", 0755, "selabel", "u:object_r:vendor_file:s0");
+set_metadata("/vendor/etc/init/xiaomi-kdrv.rc", "uid", 0, "gid", 0, "mode", 0644, "selabel", "u:object_r:vendor_configs_file:s0");
+unmount("/vendor");
+ui_print("Done!");
+set_progress(1.000000);
