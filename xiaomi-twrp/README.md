@@ -10,7 +10,9 @@ Installs
 Build:   ./build.sh /path/to/xiaomi-kdrv      (aarch64 binary built with cargo zigbuild)
 Flash:   TWRP -> Install -> xiaomi-kdrv-twrp.zip  (signature verification off), reboot
 Re-flash after every OTA update (OTA replaces /vendor).
-Check:   adb shell 'logcat -d | grep -i xiaomi' ; ir-keytable -t
+Check:   adb shell 'su 0 dmesg | grep xiaomi-kdrv' ; ir-keytable -t
+The service runs as u:r:init:s0, which relies on SELinux being permissive (as in the Pi
+builds; check with getenforce). An enforcing build needs its own sepolicy domain.
 
 ## Key map (native)
 The loader only decodes; scancodes are filled in the native way via

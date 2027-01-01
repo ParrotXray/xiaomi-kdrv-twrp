@@ -1,10 +1,14 @@
 # Load the Xiaomi IR remote decoder (BPF, attached to /dev/lirc0) after boot.
 # The loader only decodes (attaches the BPF decoder, then exits); the scancode->key map comes
 # from /boot/rc_keymap.txt (loaded natively by the system).
-service xiaomi-kdrv /vendor/bin/xiaomi-kdrv
+# init refuses to start a service whose file has no domain transition, even when SELinux is
+# permissive, so seclabel is required. This relies on the permissive mode of the Pi builds.
+# Messages go to the kernel log: dmesg | grep xiaomi-kdrv
+service xiaomi-kdrv /vendor/bin/xiaomi-kdrv --kmsg
     class late_start
     user root
     group root
+    seclabel u:r:init:s0
     disabled
     oneshot
 
