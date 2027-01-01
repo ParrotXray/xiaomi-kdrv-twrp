@@ -8,6 +8,7 @@
 
 static void *(*bpf_map_lookup_elem)(void *map, void *key) =
 	(void *)BPF_FUNC_map_lookup_elem;
+static unsigned long long (*bpf_ktime_get_ns)(void) = (void *)BPF_FUNC_ktime_get_ns;
 static int (*bpf_rc_keydown)(void *ctx, unsigned int protocol,
 			     unsigned long long scancode, unsigned int toggle) =
 	(void *)BPF_FUNC_rc_keydown;
@@ -36,7 +37,8 @@ int xiaomi_decoder(unsigned int *sample)
 		return 0;
 
 	unsigned int scancode;
-	if (xiaomi_step(s, *sample, &scancode))
+	if (xiaomi_step(s, *sample, &scancode) &&
+	    xiaomi_accept(s, scancode, bpf_ktime_get_ns() / 1000000))
 		bpf_rc_keydown(sample, RC_PROTO_OTHER, scancode, 0);
 	return 0;
 }
